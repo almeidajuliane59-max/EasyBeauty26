@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBeauty - Gestão & Agenda Protegida</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-color: #fdfbfb;
+            --card-bg: #ffffff;
+            --primary: #2c2c2c;
+            --accent: #d4af37;
+            --text-main: #333333;
+            --text-muted: #777777;
+            --border: #eaeaea;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            
+            /* Status */
+            --status-agendado: #2c2c2c;
+            --status-chegou: #2196f3;
+            --status-finalizado: #2e7d32;
+            --status-faltou: #c62828;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+        
+        .app-container { width: 100%; max-width: 480px; background: var(--card-bg); min-height: 100vh; display: flex; flex-direction: column; box-shadow: var(--shadow); padding-bottom: 60px; }
+        header { text-align: center; padding: 22px 20px; border-bottom: 1px solid var(--border); background: #fff; position: sticky; top: 0; z-index: 10; }
+        header h1 { font-size: 24px; font-weight: 300; letter-spacing: 4px; color: var(--primary); text-transform: uppercase; }
+        header p { font-size: 11px; color: var(--accent); letter-spacing: 2px; margin-top: 4px; text-transform: uppercase; }
+        
+        section { padding: 20px; border-bottom: 1px solid var(--border); }
+        .section-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+
+        /* Painel Financeiro */
+        .finance-card { background: #f9f9f9; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .finance-header-row { display: flex; justify-content: space-between; align-items: center; }
+        .finance-info p { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 500; }
+        .finance-value { font-size: 22px; font-weight: 500; margin-top: 2px; color: var(--primary); }
+        .finance-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px dashed var(--border); padding-top: 10px; font-size: 12px; }
+        .fin-box.in { color: #2e7d32; }
+        .fin-box.out { color: #c62828; }
+        .fin-box span { display: block; font-size: 10px; text-transform: uppercase; color: var(--text-muted); font-weight: 500; }
+        .toggle-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 4px; }
+
+        /* Despesas Avançadas */
+        .expense-form { display: flex; flex-direction: column; gap: 8px; background: #fff; padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 5px; }
+        .expense-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 150px; overflow-y: auto; }
+        .expense-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+        .expense-date-label { font-size: 9px; color: var(--text-muted); display: block; }
+        .expense-item button { cursor: pointer; color: var(--status-faltou); border: none; background: none; font-weight: bold; font-size: 14px; }
+
+        /* Módulos de Auditoria */
+        .audit-container { display: flex; flex-direction: column; gap: 12px; background: #fbfbfb; border: 1px solid var(--border); padding: 14px; border-radius: 8px; }
+        .audit-select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .audit-results-box { background: #fff; border: 1px solid var(--border); padding: 12px; border-radius: 6px; max-height: 250px; overflow-y: auto; }
+        .audit-item-line { font-size: 12px; padding: 6px 0; border-bottom: 1px solid #f9f9f9; display: flex; justify-content: space-between; align-items: flex-start; }
+        .audit-item-line:last-child { border-bottom: none; }
+        .audit-tag { font-size: 9px; padding: 2px 4px; border-radius: 3px; font-weight: 600; text-transform: uppercase; margin-left: 5px; }
+        .audit-tag.gain { background: #e8f5e9; color: #2e7d32; }
+        .audit-tag.loss { background: #ffebee; color: #c62828; }
+        .summary-total-banner { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+        /* Serviços */
+        .service-manager-form { display: flex; flex-direction: column; gap: 10px; background: #fafafa; padding: 14px; border-radius: 8px; border: 1px solid var(--border); }
+        .service-list-badge { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .service-chip { background: #fff; border: 1px solid var(--border); padding: 6px 10px; border-radius: 20px; font-size: 11px; display: flex; align-items: center; gap: 6px; }
+        .service-chip button { cursor: pointer; color: var(--status-faltou); font-weight: bold; border: none; background: none; }
+
+        /* Inputs */
+        .input-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+        .input-group label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 500; }
+        .input-row { display: flex; gap: 8px; align-items: flex-end; }
+        .time-label-inline { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+        input[type="date"], input[type="month"], select, textarea, input[type="text"], input[type="number"] { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text-main); background-color: #fff; outline: none; }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+        /* Banner Feriado */
+        .day-status-banner { padding: 14px; border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; background: #eef7ed; color: #2e7d32; font-weight: 500; border: 1px solid transparent; }
+        .day-status-banner.closed { background: #fbebe8; color: #c62828; border-color: #ffcdd2; }
+        .day-status-banner.holiday { background: #fff8e1; color: #b78103; border: 1px dashed var(--accent); }
+        .status-toggle-btn { background: var(--primary); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 11px; text-transform: uppercase; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        /* Grade */
+        .timeline { display: flex; flex-direction: column; gap: 8px; }
+        .time-slot { display: flex; align-items: center; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: #fff; gap: 15px; cursor: pointer; transition: background 0.2s; }
+        .time-slot.disabled-slot { background: #f8f9fa; opacity: 0.5; cursor: not-allowed; pointer-events: none; border-left: 4px solid #bbb !important; }
+        .slot-time { font-size: 13px; font-weight: 600; color: var(--primary); min-width: 45px; }
+        .slot-info { flex: 1; font-size: 13px; }
+        .slot-info .client-name { font-weight: 500; display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+        .slot-info .service-name { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .slot-info .obs-text { font-size: 11px; color: #b08d1a; font-style: italic; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+        .slot-status-empty { color: var(--text-muted); font-size: 12px; font-weight: 300; }
+
+        /* Badges */
+        .status-badge { font-size: 9px; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; font-weight: 600; color: #fff; }
+        .badge-agendado { background: var(--status-agendado); }
+        .badge-chegou { background: var(--status-chegou); }
+        .badge-finalizado { background: var(--status-finalizado); }
+        .badge-faltou { background: var(--status-faltou); }
+
+        /* Modais */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
+        .modal-content { background: #fff; width: 100%; max-width: 420px; border-radius: var(--radius); padding: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-height: 85vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .modal-header h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .close-modal { background: none; border: none; cursor: pointer; color: var(--text-muted); }
+        .modal-form { display: flex; flex-direction: column; gap: 12px; }
+        
+        /* Botões */
+        .btn-submit { background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; font-weight: 600; text-align: center; }
+        .btn-add-svc { background: var(--accent); color: #fff; padding: 11px; border: none; border-radius: 8px; font-size: 11px; text-transform: uppercase; cursor: pointer; font-weight: 600; }
+        .btn-delete { background: #fff; color: var(--status-faltou); border: 1px solid var(--status-faltou); padding: 10px; border-radius: 8px; font-size: 11px; text-transform: uppercase; cursor: pointer; font-weight: 500; text-align: center; margin-top: 4px; }
+        
+        .status-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+        .status-opt { border: 1px solid var(--border); padding: 8px 2px; text-align: center; border-radius: 6px; font-size: 10px; font-weight: 500; text-transform: uppercase; cursor: pointer; background: #fff; }
+        .status-opt.active[data-status="Agendado"] { background: var(--status-agendado); color: #fff; border-color: var(--status-agendado); }
+        .status-opt.active[data-status="Chegou"] { background: var(--status-chegou); color: #fff; border-color: var(--status-chegou); }
+        .status-opt.active[data-status="Finalizado"] { background: var(--status-finalizado); color: #fff; border-color: var(--status-finalizado); }
+        .status-opt.active[data-status="Faltou"] { background: var(--status-faltou); color: #fff; border-color: var(--status-faltou); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>EasyBeauty</h1>
+            <p>Fluxo de Caixa & Agendas</p>
+        </header>
+
+        <!-- Controle Financeiro Consolidado -->
+        <section>
+            <div class="section-title">
+                <i data-lucide="wallet" style="width: 15px; height: 15px;"></i>
+                Caixa Geral Acumulado
+            </div>
+            <div class="finance-card">
+                <div class="finance-header-row">
+                    <div class="finance-info">
+                        <p>Lucro Líquido Histórico</p>
+                        <div class="finance-value" id="finance-value">••••••</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleFinance()">
+                        <i data-lucide="eye-off" id="finance-icon"></i>
+                    </button>
+                </div>
+                
+                <div class="finance-breakdown">
+                    <div class="fin-box in">
+                        <span>(+) Faturamento</span>
+                        <div id="finance-revenue">••••••</div>
+                    </div>
+                    <div class="fin-box out">
+                        <span>(-) Contas Pagas</span>
+                        <div id="finance-expenses">••••••</div>
+                    </div>
+                </div>
+
+                <!-- Formulário de Lançamento de Despesa -->
+                <div class="expense-form">
+                    <div class="input-group">
+                        <label>Lançar Nova Conta Paga</label>
+                        <select id="expense-type">
+                            <option value="Água">Água</option>
+                            <option value="Luz">Luz</option>
+                            <option value="Aluguel">Aluguel</option>
+                            <option value="Combustível">Combustível</option>
+                            <option value="Produtos / Estoque">Produtos / Estoque</option>
+                            <option value="Outros">Outras Despesas</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="margin-top: 4px;">
+                        <label>Data de Vencimento / Pagamento</label>
+                        <input type="date" id="expense-date">
+                    </div>
+                    <div class="input-row" style="margin-top: 4px;">
+                        <div class="input-group">
+                            <label>Valor Pago (R$)</label>
+                            <input type="number" id="expense-amount" placeholder="0.00" step="0.01">
+                        </div>
+                        <button class="btn-add-svc" onclick="addExpense()" style="height: 40px;">Lançar</button>
+                    </div>
+                    <div class="expense-list" id="expense-list-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Painel de Relatórios Dinâmicos -->
+        <section style="background: #fafafc;">
+            <div class="section-title" style="color: #b08d1a;">
+                <i data-lucide="bar-chart-3" style="width: 15px; height: 15px;"></i>
+                Demonstrativo & Fechamento Real
+            </div>
+            
+            <div class="audit-container">
+                <div class="audit-select-row">
+                    <div class="input-group">
+                        <label>Visão Diária</label>
+                        <input type="date" id="audit-day-input" onchange="onDailyInputChange()">
+                    </div>
+                    <div class="input-group">
+                        <label>Fechamento Mensal</label>
+                        <input type="month" id="audit-month-input" onchange="onMonthlyInputChange()">
+                    </div>
+                </div>
+
+                <div id="audit-title-active" style="font-size: 11px; text-transform: uppercase; font-weight: 600; color: #555; margin-top: 5px;"></div>
+                
+                <div class="audit-results-box" id="audit-results-container">
+                    <p style="font-size: 11px; color: var(--text-muted); text-align: center;">Escolha uma data ou mês acima para analisar as entradas e saídas.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cadastro de Serviços -->
+        <section>
+            <div class="section-title">
+                <i data-lucide="settings" style="width: 15px; height: 15px;"></i>
+                Configurar Seus Serviços Padrão
+            </div>
+            <div class="service-manager-form">
+                <div class="input-group">
+                    <label>Nome do Serviço</label>
+                    <input type="text" id="new-svc-name" placeholder="Ex: Mechas Premium">
+                </div>
+                <div class="input-group">
+                    <label>Preço Padrão (R$)</label>
+                    <input type="number" id="new-svc-price" placeholder="0.00" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Tempo de Duração Gasto</label>
+                    <div class="input-row">
+                        <input type="number" id="new-svc-hours" placeholder="0" min="0" value="1">
+                        <span class="time-label-inline">h</span>
+                        <input type="number" id="new-svc-mins" placeholder="0" min="0" max="59" value="0">
+                        <span class="time-label-inline">min</span>
+                    </div>
+                </div>
+                <button class="btn-add-svc" onclick="addNewCustomService()">Cadastrar Serviço</button>
+            </div>
+            <div class="service-list-badge" id="custom-services-list"></div>
+        </section>
+
+        <!-- Seleção de Data da Agenda -->
+        <section>
+            <div class="section-title">
+                <i data-lucide="calendar" style="width: 15px; height: 15px;"></i>
+                Selecionar Data na Agenda
+            </div>
+            <div class="day-status-banner" id="day-status-banner" style="margin-bottom: 12px;">
+                <span id="day-status-text">Agenda Aberta</span>
+                <button class="status-toggle-btn" id="status-toggle-btn" onclick="toggleDayStatus()">Fechar Agenda</button>
+            </div>
+            <input type="date" id="agenda-date" onchange="updateAgendaDOM()">
+        </section>
+
+        <!-- Grade de Horários -->
+        <section>
+            <div class="section-title">
+                <i data-lucide="clock" style="width: 15px; height: 15px;"></i>
+                Visualização do Dia Completo
+            </div>
+            <div class="timeline" id="timeline"></div>
+        </section>
+    </div>
+
+    <!-- Modal de Fluxo de Agendamento -->
+    <div class="modal" id="appointment-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Detalhes do Atendimento</h3>
+                <button class="close-modal" onclick="closeModal()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-form">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Horário</label>
+                        <input type="text" id="modal-time-display" disabled style="background:#f5f5f5; font-weight: bold;">
+                    </div>
+                    <div class="input-group">
+                        <label>Status</label>
+                        <div class="status-selector">
+                            <div class="status-opt active" data-status="Agendado" onclick="setStatusValue('Agendado')">Agend.</div>
+                            <div class="status-opt" data-status="Chegou" onclick="setStatusValue('Chegou')">Chegou</div>
+                            <div class="status-opt" data-status="Finalizado" onclick="setStatusValue('Finalizado')">Fin.</div>
+                            <div class="status-opt" data-status="Faltou" onclick="setStatusValue('Faltou')">Faltou</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Nome da Cliente</label>
+                    <input type="text" id="client-name" placeholder="Digite o nome da cliente">
+                </div>
+
+                <div class="input-group">
+                    <label>Selecione o Serviço</label>
+                    <select id="service-select" onchange="onServiceSelectChange()"></select>
+                </div>
+
+                <div class="input-group">
+                    <label>Preço Cobrado (R$)</label>
+                    <input type="number" id="service-price" step="0.01">
+                </div>
+                
+                <div class="input-group">
+                    <label>Tempo Gasto Ajustado</label>
+                    <div class="input-row">
+                        <input type="number" id="service-hours" min="0">
+                        <span class="time-label-inline">h</span>
+                        <input type="number" id="service-mins" min="0" max="59">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Aba Observações</label>
+                    <textarea id="appointment-obs" rows="3" placeholder="Restrições..."></textarea>
+                </div>
+
+                <button class="btn-submit" onclick="saveAppointment()">Confirmar Atendimento</button>
+                <button class="btn-delete" id="btn-delete-appointment" onclick="deleteAppointment()" style="display:none;">Excluir Agendamento</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inicialização de variáveis globais essenciais
+        let financeHidden = true; 
+        let lastSelectedAuditMode = "day"; 
+        let selectedTimeSlot = null;
+        let currentStatusSelected = "Agendado";
+
+        let customServices = JSON.parse(localStorage.getItem('eb_services')) || {
+            "corte": { name: "Corte Feminino", price: 100.00, hours: 0, mins: 40 },
+            "escova": { name: "Escova Modelada", price: 70.00, hours: 0, mins: 30 },
+            "progressiva": { name: "Progressiva Completa", price: 300.00, hours: 2, mins: 15 }
+        };
+
+        let dbAppointments = JSON.parse(localStorage.getItem('eb_appointments')) || {};
+        let dbExpenses = JSON.parse(localStorage.getItem('eb_expenses')) || []; 
+        let dbOverrideDays = JSON.parse(localStorage.getItem('eb_overrides')) || {};
+
+        function saveData() {
+            localStorage.setItem('eb_services', JSON.stringify(customServices));
+            localStorage.setItem('eb_appointments', JSON.stringify(dbAppointments));
+            localStorage.setItem('eb_expenses', JSON.stringify(dbExpenses));
+            localStorage.setItem('eb_overrides', JSON.stringify(dbOverrideDays));
+        }
+
+        function getHolidaysForYear(year) {
+            let holidays = {
+                [`${year}-01-01`]: "Confraternização Universal", [`${year}-04-21`]: "Tiradentes",
+                [`${year}-05-01`]: "Dia do Trabalho", [`${year}-09-07`]: "Independência do Brasil",
+                [`${year}-10-12`]: "Nossa Sra. Aparecida", [`${year}-11-02`]: "Finados",
+                [`${year}-11-15`]: "Proclamação da República", [`${year}-11-20`]: "Dia da Consciência Negra",
+                [`${year}-12-25`]: "Natal"
+            };
+            let a = year % 19; let b = Math.floor(year / 100); let c = year % 100;
+            let d = Math.floor(b / 4); let e = b % 4; let f = Math.floor((b + 8) / 25);
+            let g = Math.floor((b - f + 1) / 3); let h = (19 * a + b - d - g + 15) % 30;
+            let i = Math.floor(c / 4); let k = c % 4; let l = (32 + 2 * e + 2 * i - h - k) % 7;
+            let m = Math.floor((a + 11 * h + 22 * l) / 451);
+            let month = Math.floor((h + l - 7 * m + 114) / 31); let day = ((h + l - 7 * m + 114) % 31) + 1;
+            let pascoa = new Date(year, month - 1, day);
+            let carnaval = new Date(pascoa); carnaval.setDate(pascoa.getDate() - 47);
+            let sextaSanta = new Date(pascoa); sextaSanta.setDate(pascoa.getDate() - 2);
+            let corpusChristi = new Date(pascoa); corpusChristi.setDate(pascoa.getDate() + 60);
+            const format = (d) => d.toISOString().split('T')[0];
+            holidays[format(carnaval)] = "Carnaval"; holidays[format(sextaSanta)] = "Sexta-feira Santa"; holidays[format(corpusChristi)] = "Corpus Christi";
+            return holidays;
+        }
+
+        function generateTimeSlots() {
+            const slots = []; let hour = 7; let min = 0;
+            while (hour < 19 || (hour === 19 && min <= 30)) {
+                slots.push(`${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`);
+                min += 30; if (min === 60) { min = 0; hour++; }
+            }
+            return slots;
+        }
+        const timeSlotsList = generateTimeSlots();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('agenda-date').value = today;
+            document.getElementById('expense-date').value = today;
+            document.getElementById('audit-day-input').value = today;
+            document.getElementById('audit-month-input').value = today.substring(0, 7);
+
+            renderCustomServicesChips();
+            buildServiceSelectOptions();
+            renderExpensesList();
+            updateAgendaDOM();
+            refreshAudits(); 
+        });
+
+        function toggleFinance() { 
+            financeHidden = !financeHidden; 
+            renderFinance(); 
+            renderExpensesList();
+            updateAgendaDOM();
+            refreshAudits(); 
+        }
+
+        function onDailyInputChange() {
+            lastSelectedAuditMode = "day";
+            document.getElementById('audit-month-input').value = "";
+            renderDailyAudit();
+        }
+
+        function onMonthlyInputChange() {
+            lastSelectedAuditMode = "month";
+            document.getElementById('audit-day-input').value = "";
+            renderMonthlyAudit();
+        }
+
+        function refreshAudits() {
+            if (lastSelectedAuditMode === "day") {
+                renderDailyAudit();
+            } else {
+                renderMonthlyAudit();
+            }
+        }
+
+        function renderDailyAudit() {
+            const targetDate = document.getElementById('audit-day-input').value;
+            if(!targetDate) return;
+
+            const parts = targetDate.split('-');
+            document.getElementById('audit-title-active').textContent = `Auditoria do Dia: ${parts[2]}/${parts[1]}/${parts[0]}`;
+            const container = document.getElementById('audit-results-container');
+
+            if (financeHidden) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding: 25px 10px; color:var(--text-muted);">
+                        <i data-lucide="lock" style="width:24px; height:24px; margin-bottom:8px; color:var(--accent);"></i>
+                        <p style="font-size:12px; font-weight:500;">Relatório Oculto</p>
+                        <p style="font-size:11px; margin-top:2px;">Clique no "olhinho" no topo do app para desbloquear.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = '';
+            let dailyRevenue = 0; let dailyExpense = 0; let logsHTML = '';
+
+            if (dbAppointments[targetDate]) {
+                for (const slot in dbAppointments[targetDate]) {
+                    const app = dbAppointments[targetDate][slot];
+                    const svcName = customServices[app.serviceKey]?.name || "Serviço Avulso";
+                    if (app.status === "Finalizado") {
+                        dailyRevenue += parseFloat(app.price);
+                        logsHTML += `
+                            <div class="audit-item-line">
+                                <div><strong>${slot}</strong> - ${app.client} <br><span style="color:var(--text-muted); font-size:11px;">${svcName}</span></div>
+                                <div><span class="audit-tag gain">+ Entrada</span> R$ ${parseFloat(app.price).toFixed(2)}</div>
+                            </div>
+                        `;
+                    } else {
+                        logsHTML += `
+                            <div class="audit-item-line" style="opacity: 0.5;">
+                                <div><strong>${slot}</strong> - ${app.client} <br><span style="color:var(--text-muted); font-size:11px;">${svcName} (${app.status})</span></div>
+                                <div style="font-size:11px; color:var(--text-muted);">Não somado</div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+
+            dbExpenses.forEach(exp => {
+                if (exp.date === targetDate) {
+                    dailyExpense += exp.amount;
+                    logsHTML += `
+                        <div class="audit-item-line">
+                            <div><strong>Despesa</strong> - ${exp.type}</div>
+                            <div><span class="audit-tag loss">- Saída</span> R$ ${exp.amount.toFixed(2)}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            if(!logsHTML) {
+                container.innerHTML = `<p style="font-size: 11px; color: var(--text-muted); text-align: center; padding: 15px;">Nenhuma movimentação nesta data.</p>`;
+                return;
+            }
+
+            let balance = dailyRevenue - dailyExpense;
+            container.innerHTML = `
+                ${logsHTML}
+                <div class="summary-total-banner">
+                    <span>Resultado Líquido:</span>
+                    <span style="color: ${balance >= 0 ? '#2e7d32' : '#c62828'}">R$ ${balance.toFixed(2)}</span>
+                </div>
+            `;
+        }
+
+        function renderMonthlyAudit() {
+            const targetMonth = document.getElementById('audit-month-input').value;
+            if(!targetMonth) return;
+
+            const parts = targetMonth.split('-');
+            document.getElementById('audit-title-active').textContent = `Fechamento Consolidado: Mês ${parts[1]}/${parts[0]}`;
+            const container = document.getElementById('audit-results-container');
+
+            if (financeHidden) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding: 25px 10px; color:var(--text-muted);">
+                        <i data-lucide="lock" style="width:24px; height:24px; margin-bottom:8px; color:var(--accent);"></i>
+                        <p style="font-size:12px; font-weight:500;">Fechamento Mensal Oculto</p>
+                        <p style="font-size:11px; margin-top:2px;">Clique no "olhinho" no topo do app para desbloquear.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = '';
+            let monthlyRevenue = 0; let monthlyExpense = 0;
+            let servicesRender = '<strong>Entradas por Atendimento:</strong><br>';
+            let expensesRender = '<br><strong>Saídas / Contas Detalhadas:</strong><br>';
+            let hasRevenue = false; let hasExpense = false;
+
+            for (const dateKey in dbAppointments) {
+                if (dateKey.indexOf(targetMonth) === 0) {
+                    const dayLabel = dateKey.split('-')[2];
+                    for (const slot in dbAppointments[dateKey]) {
+                        const app = dbAppointments[dateKey][slot];
+                        if (app.status === "Finalizado") {
+                            monthlyRevenue += parseFloat(app.price);
+                            hasRevenue = true;
+                            servicesRender += `
+                                <div class="audit-item-line">
+                                    <span>Dia ${dayLabel} (${slot}) - ${app.client}</span>
+                                    <span>R$ ${parseFloat(app.price).toFixed(2)}</span>
+                                </div>
+                            `;
+                        }
+                    }
+                }
+            }
+
+            dbExpenses.forEach(exp => {
+                if (exp.date && exp.date.indexOf(targetMonth) === 0) {
+                    monthlyExpense += exp.amount;
+                    hasExpense = true;
+                    const dayLabel = exp.date.split('-')[2];
+                    expensesRender += `
+                        <div class="audit-item-line">
+                            <span>Dia ${dayLabel} - ${exp.type}</span>
+                            <span style="color:#c62828;">R$ ${exp.amount.toFixed(2)}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            if (!hasRevenue && !hasExpense) {
+                container.innerHTML = `<p style="font-size: 11px; color: var(--text-muted); text-align: center; padding: 15px;">Sem movimentações registradas neste mês.</p>`;
+                return;
+            }
+
+            let balance = monthlyRevenue - monthlyExpense;
+            container.innerHTML = `
+                ${hasRevenue ? servicesRender : '<p style="font-size:11px; color:var(--text-muted);">Sem entradas no mês.</p>'}
+                ${hasExpense ? expensesRender : '<br><p style="font-size:11px; color:var(--text-muted);">Sem contas pagas no mês.</p>'}
+                <div class="summary-total-banner" style="border-top: 2px dashed var(--border); margin-top:14px; padding-top:10px;">
+                    <div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:400;">Faturamento: R$ ${monthlyRevenue.toFixed(2)}</div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:400;">Despesas: R$ ${monthlyExpense.toFixed(2)}</div>
+                        <div style="margin-top: 4px;">Lucro do Mês:</div>
+                    </div>
+                    <span style="color: ${balance >= 0 ? '#2e7d32' : '#c62828'}; font-size:15px; align-self:flex-end;">R$ ${balance.toFixed(2)}</span>
+                </div>
+            `;
+        }
+
+        function renderFinance() {
+            const valueDiv = document.getElementById('finance-value');
+            const revDiv = document.getElementById('finance-revenue');
+            const expDiv = document.getElementById('finance-expenses');
+            const icon = document.getElementById('finance-icon');
+            
+            let revenue = 0;
+            for (const day in dbAppointments) {
+                for (const slot in dbAppointments[day]) {
+                    if (dbAppointments[day][slot].status === "Finalizado") {
+                        revenue += parseFloat(dbAppointments[day][slot].price || 0);
+                    }
+                }
+            }
+            let expenses = dbExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+            let netProfit = revenue - expenses;
+
+            if (financeHidden) {
+                valueDiv.textContent = "••••••";
+                revDiv.textContent = "••••••";
+                expDiv.textContent = "••••••";
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                valueDiv.textContent = `R$ ${netProfit.toFixed(2).replace('.', ',')}`;
+                revDiv.textContent = `R$ ${revenue.toFixed(2).replace('.', ',')}`;
+                expDiv.textContent = `R$ ${expenses.toFixed(2).replace('.', ',')}`;
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function addExpense() {
+            const type = document.getElementById('expense-type').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            const date = document.getElementById('expense-date').value;
+            if (isNaN(amount) || amount <= 0 || !date) { alert("Insira um valor e uma data de pagamento válida."); return; }
+            dbExpenses.push({ id: Date.now(), type, amount, date });
+            document.getElementById('expense-amount').value = '';
+            saveData(); renderExpensesList(); renderFinance(); refreshAudits();
+        }
+
+        function removeExpense(id) {
+            dbExpenses = dbExpenses.filter(exp => exp.id !== id);
+            saveData(); renderExpensesList(); renderFinance(); refreshAudits();
+        }
+
+        function renderExpensesList() {
+            const container = document.getElementById('expense-list-container');
+            container.innerHTML = '';
+            const contextExpenses = dbExpenses.slice(-5).reverse();
+            contextExpenses.forEach(exp => {
+                const parts = exp.date.split('-');
+                const formattedDate = parts.length === 3 ? `${parts[2]}/${parts[1]}` : exp.date;
+                const displayAmount = financeHidden ? "•••" : `R$ ${exp.amount.toFixed(2)}`;
+                container.innerHTML += `
+                    <div class="expense-item">
+                        <div>
+                            <span class="expense-date-label">${formattedDate}</span>
+                            <span><strong>${exp.type}</strong>: ${displayAmount}</span>
+                        </div>
+                        <button onclick="removeExpense(${exp.id})">×</button>
+                    </div>
+                `;
+            });
+        }
+
+        function addNewCustomService() {
+            const name = document.getElementById('new-svc-name').value.trim();
+            const price = parseFloat(document.getElementById('new-svc-price').value);
+            const hours = parseInt(document.getElementById('new-svc-hours').value) || 0;
+            const mins = parseInt(document.getElementById('new-svc-mins').value) || 0;
+            if (!name || isNaN(price) || (hours === 0 && mins === 0)) { alert("Configure o serviço completo."); return; }
+            const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+            customServices[key] = { name, price, hours, mins };
+            document.getElementById('new-svc-name').value = ''; document.getElementById('new-svc-price').value = '';
+            saveData(); renderCustomServicesChips(); buildServiceSelectOptions(); updateAgendaDOM();
+        }
+
+        function removeCustomService(key) {
+            delete customServices[key];
+            saveData(); renderCustomServicesChips(); buildServiceSelectOptions(); updateAgendaDOM();
+        }
+
+        function renderCustomServicesChips() {
+            const container = document.getElementById('custom-services-list'); container.innerHTML = '';
+            for (const [key, svc] of Object.entries(customServices)) {
+                container.innerHTML += `
+                    <div class="service-chip">
+                        <span>${svc.name} - R$ ${svc.price.toFixed(2)}</span>
+                        <button onclick="removeCustomService('${key}')">×</button>
+                    </div>
+                `;
+            }
+        }
+
+        function buildServiceSelectOptions() {
+            const select = document.getElementById('service-select'); select.innerHTML = '';
+            for (const [key, svc] of Object.entries(customServices)) {
+                let opt = document.createElement('option'); opt.value = key;
+                opt.textContent = `${svc.name} (Ref: R$ ${svc.price.toFixed(2)})`;
+                select.appendChild(opt);
+            }
+        }
+
+        function onServiceSelectChange() {
+            const select = document.getElementById('service-select');
+            const selectedSvc = customServices[select.value];
+            if (selectedSvc) {
+                document.getElementById('service-price').value = selectedSvc.price;
+                document.getElementById('service-hours').value = selectedSvc.hours;
+                document.getElementById('service-mins').value = selectedSvc.mins;
+            }
+        }
+
+        function toggleDayStatus() {
+            const date = document.getElementById('agenda-date').value; if (!date) return;
+            const currentYear = new Date(date).getFullYear();
+            const currentHolidays = getHolidaysForYear(currentYear);
+            const isHoliday = !!currentHolidays[date];
+            if (dbOverrideDays[date] === undefined) { dbOverrideDays[date] = isHoliday ? "Aberto" : "Fechado"; } 
+            else { dbOverrideDays[date] = dbOverrideDays[date] === "Aberto" ? "Fechado" : "Aberto"; }
+            saveData(); updateAgendaDOM();
+        }
+
+        function setStatusValue(status) {
+            currentStatusSelected = status;
+            document.querySelectorAll('.status-opt').forEach(opt => {
+                opt.classList.toggle('active', opt.getAttribute('data-status') === status);
+            });
+        }
+
+        function updateAgendaDOM() {
+            const dateInput = document.getElementById('agenda-date').value;
+            const timeline = document.getElementById('timeline');
+            const banner = document.getElementById('day-status-banner');
+            const statusText = document.getElementById('day-status-text');
+            const toggleBtn = document.getElementById('status-toggle-btn');
+            if (!dateInput) return;
+            timeline.innerHTML = '';
+
+            const currentYear = new Date(dateInput).getFullYear();
+            const currentHolidays = getHolidaysForYear(currentYear);
+            const holidayName = currentHolidays[dateInput] || null;
+            let isClosed = false;
+
+            if (dbOverrideDays[dateInput] !== undefined) {
+                isClosed = (dbOverrideDays[dateInput] === "Fechado");
+                if (isClosed) {
+                    banner.className = "day-status-banner closed"; statusText.textContent = "Agenda Fechada Manualmente"; toggleBtn.textContent = "Abrir Agenda";
+                } else {
+                    banner.className = "day-status-banner"; statusText.textContent = holidayName ? `Trabalhando no Feriado: ${holidayName}` : "Agenda Aberta Forçadamente"; toggleBtn.textContent = "Bloquear Dia";
+                }
+            } else {
+                if (holidayName) {
+                    isClosed = true; banner.className = "day-status-banner holiday"; statusText.textContent = `Feriado: ${holidayName}`; toggleBtn.textContent = "Desbloquear e Trabalhar";
+                } else {
+                    isClosed = false; banner.className = "day-status-banner"; statusText.textContent = "Agenda Aberta para Clientes"; toggleBtn.textContent = "Fechar Agenda";
+                }
+            }
+
+            const dayAppointments = dbAppointments[dateInput] || {};
+            timeSlotsList.forEach(time => {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = isClosed ? "time-slot disabled-slot" : "time-slot";
+                const booking = dayAppointments[time];
+
+                if (booking) {
+                    const svcName = customServices[booking.serviceKey]?.name || "Serviço Personalizado";
+                    slotDiv.style.borderLeft = `4px solid var(--status-${booking.status.toLowerCase()})`;
+                    const agendaPrice = financeHidden ? "•••" : `R$ ${parseFloat(booking.price).toFixed(2)}`;
+                    slotDiv.innerHTML = `
+                        <div class="slot-time">${time}</div>
+                        <div class="slot-info">
+                            <div class="client-name">
+                                <strong>${booking.client}</strong>
+                                <span class="status-badge badge-${booking.status.toLowerCase()}">${booking.status}</span>
+                            </div>
+                            <div class="service-name">${svcName} • ${agendaPrice}</div>
+                            ${booking.obs ? `<div class="obs-text"><i data-lucide="notebook" style="width:11px; height:11px;"></i>${booking.obs}</div>` : ''}
+                        </div>
+                    `;
+                    slotDiv.onclick = () => openModal(time, booking);
+                } else {
+                    slotDiv.innerHTML = `<div class="slot-time">${time}</div><div class="slot-info slot-status-empty">Horário Vago</div>`;
+                    slotDiv.onclick = () => openModal(time, null);
+                }
+                timeline.appendChild(slotDiv);
+            });
+            renderFinance();
+            lucide.createIcons();
+        }
+
+        function openModal(time, booking) {
+            selectedTimeSlot = time;
+            document.getElementById('modal-time-display').value = time;
+            const btnDelete = document.getElementById('btn-delete-appointment');
+            if (booking) {
+                document.getElementById('modal-title').textContent = "Atualizar Atendimento";
+                document.getElementById('client-name').value = booking.client;
+                document.getElementById('service-select').value = booking.serviceKey;
+                document.getElementById('service-price').value = booking.price;
+                document.getElementById('service-hours').value = booking.hours;
+                document.getElementById('service-mins').value = booking.mins;
+                document.getElementById('appointment-obs').value = booking.obs || '';
+                setStatusValue(booking.status); btnDelete.style.display = "block";
+            } else {
+                document.getElementById('modal-title').textContent = "Novo Agendamento";
+                document.getElementById('client-name').value = '';
+                if(Object.keys(customServices).length > 0) {
+                    document.getElementById('service-select').selectedIndex = 0; onServiceSelectChange();
+                } else {
+                    document.getElementById('service-price').value = 0; document.getElementById('service-hours').value = 1; document.getElementById('service-mins').value = 0;
+                }
+                document.getElementById('appointment-obs').value = ''; setStatusValue("Agendado"); btnDelete.style.display = "none";
+            }
+            document.getElementById('appointment-modal').style.display = 'flex';
+        }
+
+        document.getElementById('appointment-modal').addEventListener('click', (e) => { if(e.target.id === 'appointment-modal') closeModal(); });
+        function closeModal() { document.getElementById('appointment-modal').style.display = 'none'; selectedTimeSlot = null; }
+
+        function saveAppointment() {
+            const date = document.getElementById('agenda-date').value;
+            const client = document.getElementById('client-name').value.trim();
+            const serviceKey = document.getElementById('service-select').value;
+            const price = parseFloat(document.getElementById('service-price').value) || 0;
+            const hours = parseInt(document.getElementById('service-hours').value) || 0;
+            const mins = parseInt(document.getElementById('service-mins').value) || 0;
+            const obs = document.getElementById('appointment-obs').value.trim();
+            if (!client) { alert("Por favor, digite o nome da cliente."); return; }
+            if (!dbAppointments[date]) dbAppointments[date] = {};
+            dbAppointments[date][selectedTimeSlot] = { client, serviceKey, price, hours, mins, status: currentStatusSelected, obs };
+            saveData(); closeModal(); updateAgendaDOM(); refreshAudits();
+        }
+
+        function deleteAppointment() {
+            const date = document.getElementById('agenda-date').value;
+            if (dbAppointments[date] && dbAppointments[date][selectedTimeSlot]) {
+                delete dbAppointments[date][selectedTimeSlot];
+                if (Object.keys(dbAppointments[date]).length === 0) delete dbAppointments[date];
+            }
+            saveData(); closeModal(); updateAgendaDOM(); refreshAudits();
+        }
+    </script>
+</body>
+</html>
